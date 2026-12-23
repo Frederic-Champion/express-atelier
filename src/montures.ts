@@ -37,4 +37,15 @@ router.get("/:id", verifierId, (req: Request, res: Response) => {
   res.json(monture);
 });
 
+router.post("/", (req: Request, res: Response) => {
+  const { nom, prix } = req.body;
+  if (typeof nom !== "string" || typeof prix !== "number") {
+    res.status(400).json({ erreur: "Le nom doit être un texte et le prix un nombre" });
+    return;
+  }
+  const monture = { id: MONTURES.length + 1, nom, prix };
+  MONTURES.push(monture);
+  res.status(201).json(monture);
+});
+
 export default router;

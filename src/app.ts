@@ -1,17 +1,20 @@
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
-import birds from './birds.ts';
-import montures from './montures.ts'
+import birds from "./birds.ts";
+import montures from "./montures.ts";
+import verres from "./verres.ts";
 import ceciEstUnTest from "./test-middleware.ts";
 
 const app: Express = express();
 
-app.use(ceciEstUnTest)
+app.use(express.json());
+
+app.use("/book", ceciEstUnTest);
 
 app.get("/", (req: Request, res: Response) => {
   res.send("root");
 });
 
-app.get('/lapin', (req, res) => {
+app.get("/lapin", (req, res) => {
   res.json({ message: req.lapin });
 });
 
@@ -51,7 +54,13 @@ app
     res.send("Update the book");
   });
 
-  app.use('/birds', birds)
-  app.use('/montures', montures)
+app.post("/essai", (req, res) => {
+  console.log(req.body);
+  res.send("reçu");
+});
+
+app.use("/birds", birds);
+app.use("/montures", montures);
+app.use('/verres', verres)
 
 app.listen(3000);
