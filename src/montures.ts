@@ -12,6 +12,7 @@ const MONTURES: Monture[] = [
   { id: 2, nom: "Wayfarer", prix: 129 },
   { id: 3, nom: "Clubmaster", prix: 159 },
 ];
+let prochainId = MONTURES.length + 1;
 
 const router = express.Router();
 
@@ -37,13 +38,45 @@ router.get("/:id", verifierId, (req: Request, res: Response) => {
   res.json(monture);
 });
 
+router.delete("/:id", verifierId, (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  const indexMonture = MONTURES.findIndex((m) => m.id === id);
+  if (indexMonture === -1) {
+    res.status(404).json({ erreur: "Pas d'id correspondant" });
+    return;
+  }
+  MONTURES.splice(indexMonture, 1);
+  res.status(204).end();
+});
+
+const TYPES_ATTENDUS: Record<string, string> = { nom: "string", prix: "number" };
+
+router.patch("/:id", verifierId, (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  const monture = MONTURES.find((m) => m.id === id);
+  if (!monture) {
+    res.status(404).json({ erreur: "aucune montures ne correspond" });
+    return;
+  }
+  const data = req.body;
+  for (const [cle, valeur] of Object.entries(data)) {
+    if (typeof valeur !== TYPES_ATTENDUS[cle]) {
+      res.status(400).json({ erreur: `${cle} : champ inconnu ou format invalide` });
+      return;
+    }
+  }
+  Object.assign(monture, data)
+  res.json({"Monture modifié" : monture})
+});
+
 router.post("/", (req: Request, res: Response) => {
   const { nom, prix } = req.body;
   if (typeof nom !== "string" || typeof prix !== "number") {
     res.status(400).json({ erreur: "Le nom doit être un texte et le prix un nombre" });
     return;
   }
-  const monture = { id: MONTURES.length + 1, nom, prix };
+  const monture = { id: prochainId, nom, prix };
+  prochainId++;
   MONTURES.push(monture);
   res.status(201).json(monture);
 });

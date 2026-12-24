@@ -1,24 +1,11 @@
+import { type Response, type Request, type NextFunction } from "express";
 
-
-const CLIENTS = [
-  { id: 1, nom: "Martin", nouveau: false },
-  { id: 2, nom: "Durand", nouveau: true },
-];
-
-app.get("/clients/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const client = CLIENTS.find((c) => c.id === id);
-
-  if (Number.isNaN(id)) next('route');
-
-  if (!client) {
-    res.status(404).json({ erreur: "Client introuvable" });
+export default function verifierPage(req: Request, res: Response, next: NextFunction) {
+  const query = Number(req.query.page);
+  if (typeof query !== "number" || Number.isNaN(query) || query === 0) {
+    res.status(400).json({ erreur: "pas le bon format" });
     return;
   }
-
-  res.json(client);
-});
-
-app.get("/clients/nouveaux", (req, res) => {
-  res.json(CLIENTS.filter((c) => c.nouveau));
-});
+  res.status(200);
+  next();
+}

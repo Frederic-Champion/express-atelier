@@ -3,6 +3,7 @@ import birds from "./birds.ts";
 import montures from "./montures.ts";
 import verres from "./verres.ts";
 import ceciEstUnTest from "./test-middleware.ts";
+import accessoires from "./accesoires.ts"
 
 const app: Express = express();
 
@@ -62,5 +63,6 @@ app.post("/essai", (req, res) => {
 app.use("/birds", birds);
 app.use("/montures", montures);
 app.use('/verres', verres)
+app.use('/accessoires', accessoires)
 
 app.listen(3000);
