@@ -1601,3 +1601,80 @@ MDN « Un aperçu de HTTP » (FR, traduction communautaire, **source vérifiée*
 5. Retouche : mêmes clés dans toutes les réponses (`erreur` partout, monture renvoyée directement).
 6. Thunder Client : à vérifier dans la doc avant installation.
 7. Hors séance : Node 26 + mise à jour de pnpm sur les deux PC le même jour (état non abordé).
+
+## Session 184 — Révision + corps de requête absent (`POST`, `PATCH`) + middleware d'erreur à 4 paramètres + réponses de l'API uniformisées
+
+**Durée** : ~3h (samedi 26 décembre). Énergie bonne. Arrêt volontaire, bloc terminé.
+
+**🎹 Raccourci** : non abordé (`Ctrl+Espace` et `Alt+F12` utilisés en contexte pour explorer un type).
+
+**État confirmé par le code** : `nom` dans `TYPES_ATTENDUS` ✅ · compteur `prochainId` ✅ · `POST /verres` corrigé ✅ · route `/essai` à remplacer par `/plante` (suppression de `/essai` non vérifiée). **Node 26 + pnpm : question posée, sans réponse.**
+
+---
+
+### Révision éclair (2 items, indépendants)
+
+- **Déboguer — `return` oublié après une 404** 🟢 / 🟡 : correction juste, deux réponses envoyées repérées. Croyait que le navigateur ne recevait rien → la 404 **part bien**, c'est la 2ᵉ réponse qui échoue.
+- **Écrire — `fetch` en `.then` / `.catch` (notion ancienne)** 🟢 : juste du premier coup (chaîne plate, `return res.json()`, `.catch` en bout).
+
+### Questions traitées
+
+- **CRUD** : le mot n'était pas connu → expliqué à partir de ses propres routes 🟢.
+- **ESLint `no-undef`** dans un `.js` : environnement non déclaré, le code tourne quand même 🟢. Essais à écrire dans `brouillon.ts`.
+- **« À quoi ça sert de modifier ces erreurs, en entreprise ? »** → débloqué par un scénario concret (ce que voit l'opticien selon que l'API répond 200, 500 ou 400) 🟢.
+
+### Corps absent (`req.body` à `undefined`)
+
+- Prédiction 🟡 : `undefined` juste, mais 400 attendue → 500 observée (la déstructuration plante **avant** la validation).
+- `?? {}` 🟡 : deux tentatives avec un **secours rempli de fausses données** (`{ nom: "", prix: 0 }`, puis `TYPES_ATTENDUS`) → « rien reçu » se remplace par « vide ». Reporté ensuite de mémoire dans `verres` et `accessoires` 🟢 (tests 400 non confirmés).
+- `PATCH` vide → 400 : première version rendue sans le contrôle, puis écrit juste, `return` compris 🟢.
+
+### Middleware d'erreur — ouvert 🟡
+
+- Doc Express « Error handling » lue en entier, « je n'ai pas tout compris ». `getUserById` (fonction inventée par la doc) et `fs.readFile` (native de Node, erreur transmise avec `next(err)`) expliqués 🟡 lecture.
+- Débloqué par l'observation, étape par étape (route `/plante`) : page HTML d'Express → sa fonction répond en JSON 🟢 · **placement tout en bas** prédit juste, avec la raison 🟢.
+- **JSON cassé** : pensait que sa validation répondait 400 → `express.json()` plante avant la route. `err.status` observé (`undefined` / `400`).
+- **Solution personnelle** : `if (err.status)` + `return` au lieu de `??`, un message par cas 🟢.
+- 🟡 **`console.log(err.message)` cherché dans F12** : terminal / navigateur, encore pas réflexe. Repère : seule la réponse traverse.
+- Ressenti : « un morceau très compliqué ».
+
+### TypeScript
+
+- **`&` entre deux types** (intersection) : jamais croisé seul → rapproché de `|` 🟡 compris.
+- **Trouver les propriétés d'un type** (sa question) : `err.` + `Ctrl+Espace` (ce que le type autorise) · `Alt+F12` (sa définition) · `console.log` (l'objet réel) 🟢. Une `interface` peut être répartie dans plusieurs fichiers (`Error` / `cause`) 🟢 compris.
+- `types/express.d.ts` et `req.lapin` : **rôle oublié**, réexpliqué 🟡. Reviendra avec `req.utilisateur` à l'étape 4.
+
+### Uniformisation de l'API
+
+- Convention : erreur → `{ erreur: "…" }`, succès → la donnée directement. `montures.ts` relu en entier, rien à corriger 🟢.
+
+### Critères de validation de l'étape 2
+
+- CRUD complet avec les bons codes ✅ · données perdues au redémarrage ✅ (prédiction juste ; raison précisée : mémoire du programme, pas « ma machine ») · rôle de `express.json()` ✅ (à formuler : texte → objet → rangé dans `req.body`).
+- **Reste : refaire les requêtes dans Thunder Client.**
+
+---
+
+**Niveaux** : `.then` / `.catch` 🟢 · `return` après une réponse d'erreur 🟢 · corps absent + `?? {}` 🟢 (après deux corrections) · middleware d'erreur 🟡 (compris par l'observation, construit avec aide) · placement en bas de la liste 🟢 · `err.status` 🟡 · 4xx = la demande / 5xx = le serveur 🟢 · `next(err)` 🟡 lecture · `&` 🟡 · explorer un type 🟢 · `.d.ts` 🟡 · terminal vs F12 🟡 · `express.json()` 🟢.
+
+**🆕 Notions ouvertes ce jour** : middleware d'erreur (`err, req, res, next`) · `err.status` / `err.stack` · `next(err)` · `console.error` · `fs.readFile` (lecture) · intersection `&` · interface déclarée en plusieurs fois · mot CRUD.
+
+**✅ Dettes soldées** : corps absent (`POST` et `PATCH`) · réponses de l'API uniformisées.
+
+**⚠️ Mes erreurs**
+- **`Error & { status?: number }` et `console.error` glissés dans un exercice sans explication** → « attends, ça va trop vite ». Correctif : expliquer chaque symbole nouveau avant de le donner dans un squelette.
+
+**🔄 Cycle de reprise** : middleware d'erreur → N+2 ≈ S186, puis N+5 ≈ S189 · `POST` complet, `DELETE` et `PATCH` → **N+2 = S185** · `req.params` / `req.query` / ordre des routes → **N+5 = S185** · Node vs navigateur → **N+5 = S185** · middleware bloquant → N+5 ≈ S186 · CRUD complet en page blanche sur une nouvelle ressource → dans quelques séances.
+
+**🔄 Rotation** : **entrent** — secours `?? {}` (vide, jamais de fausses données) · corps absent (arrive à la route) vs JSON cassé (n'y arrive pas) · middleware d'erreur : 4 paramètres, tout en bas · `&` (types) vs `&&` (valeurs) · `err.` + `Ctrl+Espace` / `console.log(err)`. **Sortent** — `return` après une réponse d'erreur (tenu) · `express.json()` absent → `undefined`. **Restent** — terminal vs F12 (à surveiller) · `typeof` (corps) vs `Number.isNaN` (adresse) · 204 sans corps · `=== -1` · `undefined` dans un `PATCH` · adresse de la page vs de la requête · `Object.assign` vs spread · 400 vs 404 · `?cle=` / clé répétée · adresse fixe avant `:id` · `[...new Set(…)]` · `map` vs `forEach` · en-tête `Cookie` = texte · `HttpOnly` vs `Secure` · 201 vs 200 · `IntersectionObserver` · `onClick` → `'use client'` · `name` = clé du `FormData`.
+
+**🗑️ Instructions à mettre à jour**
+- `feuille-de-route-phase2-unique-S177.md`, étape 2 : critères validés sauf Thunder Client · middleware d'erreur vu · doc « Error handling » lue.
+
+**⏭️ Prochaine étape — S185 (dimanche)**
+1. Ouverture : énergie → demander l'état : derniers tests du middleware (`/plante` → 500, JSON cassé → 400 « Requête invalide ») · tests `POST` sans corps sur `verres` et `accessoires` · Node 26 + pnpm.
+2. Révision éclair : `req.query` ou ordre des routes · Node vs navigateur · une notion ancienne.
+3. **Thunder Client** : vérifier la doc avant installation, puis refaire le CRUD des montures avec → fin des critères de l'étape 2.
+4. **N+2** : `DELETE` et `PATCH` sur `verres`, sans regarder `montures.ts` (attention à `id: length + 1`).
+5. Ensuite, approfondissement Express (décision de Frédéric) : `.env`, CORS, puis pratique de difficulté croissante.
+6. Nettoyage : routes `/plante` et `/lapin`.

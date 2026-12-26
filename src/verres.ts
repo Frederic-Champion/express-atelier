@@ -18,7 +18,7 @@ router.get("/", (req: Request, res: Response) => {
 });
 
 router.post("/", (req: Request, res: Response) => {
-  const { nom, indice } = req.body;
+  const { nom, indice } = req.body ?? {};
 
   if (typeof nom !== "string" || typeof indice !== "number") {
     res.status(400).json({ erreur: "Le nom doit être un texte et l'indice un nombre" });

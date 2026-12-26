@@ -3,7 +3,7 @@ import birds from "./birds.ts";
 import montures from "./montures.ts";
 import verres from "./verres.ts";
 import ceciEstUnTest from "./test-middleware.ts";
-import accessoires from "./accesoires.ts"
+import accessoires from "./accesoires.ts";
 
 const app: Express = express();
 
@@ -55,14 +55,23 @@ app
     res.send("Update the book");
   });
 
-app.post("/essai", (req, res) => {
-  console.log(req.body);
-  res.send("reçu");
+app.get("/plante", (req: Request, res: Response) => {
+  throw new Error("Panne volontaire");
 });
 
 app.use("/birds", birds);
 app.use("/montures", montures);
-app.use('/verres', verres)
-app.use('/accessoires', accessoires)
+app.use("/verres", verres);
+app.use("/accessoires", accessoires);
+
+app.use((err: Error & { status?: number }, req: Request, res: Response, next: NextFunction) => {
+  console.log("status de l'erreur :", err.status);
+  console.error(err.stack);
+  if (err.status) {
+    res.status(err.status).json({ erreur: `Requête invalide : ${err.status}` });
+    return;
+  }
+  res.status(500).json({ erreur: "Erreur interne du serveur" });
+});
 
 app.listen(3000);

@@ -31,7 +31,7 @@ router.get("/:id", verifierId, (req: Request, res: Response) => {
   const id = Number(req.params.id);
   const monture = MONTURES.find((m) => m.id === id);
   if (!monture) {
-    res.status(404).json({ testNomLibre: "C'est du JSON, on renvoit ce que l'on veut" });
+    res.status(404).json({ erreur: "Monture introuvable" });
     return;
   }
 
@@ -42,7 +42,7 @@ router.delete("/:id", verifierId, (req: Request, res: Response) => {
   const id = Number(req.params.id);
   const indexMonture = MONTURES.findIndex((m) => m.id === id);
   if (indexMonture === -1) {
-    res.status(404).json({ erreur: "Pas d'id correspondant" });
+    res.status(404).json({ erreur: "Monture introuvable" });
     return;
   }
   MONTURES.splice(indexMonture, 1);
@@ -55,22 +55,26 @@ router.patch("/:id", verifierId, (req: Request, res: Response) => {
   const id = Number(req.params.id);
   const monture = MONTURES.find((m) => m.id === id);
   if (!monture) {
-    res.status(404).json({ erreur: "aucune montures ne correspond" });
+    res.status(404).json({ erreur: "Monture introuvable" });
     return;
   }
-  const data = req.body;
+  const data = req.body ?? {};
+  if (Object.entries(data).length === 0) {
+    res.status(400).json({ erreur: "Aucun champ à modifier" });
+    return;
+  }
   for (const [cle, valeur] of Object.entries(data)) {
     if (typeof valeur !== TYPES_ATTENDUS[cle]) {
       res.status(400).json({ erreur: `${cle} : champ inconnu ou format invalide` });
       return;
     }
   }
-  Object.assign(monture, data)
-  res.json({"Monture modifié" : monture})
+  Object.assign(monture, data);
+  res.json(monture);
 });
 
 router.post("/", (req: Request, res: Response) => {
-  const { nom, prix } = req.body;
+  const { nom, prix } = req.body ?? {};
   if (typeof nom !== "string" || typeof prix !== "number") {
     res.status(400).json({ erreur: "Le nom doit être un texte et le prix un nombre" });
     return;

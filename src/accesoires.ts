@@ -19,7 +19,7 @@ router.get("/", (req: Request, res: Response) => {
 });
 
 router.post("/", (req: Request, res: Response) => {
-  const { nom, prix, enStock } = req.body;
+  const { nom, prix, enStock } = req.body ?? {};
   if (typeof nom !== "string" || typeof prix !== "number" || typeof enStock !== "boolean") {
     res.status(400).json({ erreur: "problème de format attendu" });
     return;
