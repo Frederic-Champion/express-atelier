@@ -1689,3 +1689,73 @@ La feuille de route S177 reste inchangée. Décisions de Frédéric qui la préc
 - **Sécurité, fil continu** : injection SQL (étape 3) · XSS, CSRF et droits d'accès (étape 4).
 - **Architecture** : modélisation des données à l'étape 3, puis savoir expliquer chaque choix.
 - **Outil** : REST Client (`requetes.http`) remplace Thunder Client, qui exige un compte.
+
+## Session 185 — REST Client + critères de l'étape 2 + CRUD des verres sans modèle + middleware configurable + réorganisation du projet + `.env`
+
+**Durée** : ~5h (dimanche 27 décembre, PC fixe). Énergie bonne. Arrêt : objectif de temps atteint.
+
+**🎹 Raccourci** : `F2` proposé pour renommer un symbole dans tout le projet.
+
+---
+
+### Révision éclair (3 items, indépendants)
+
+- **Prédire — `req.query` (N+5)** 🟢 : codes et contenus tous justes. Clé répétée encore écrite `{"a", "b"}` au lieu d'un **tableau** (3ᵉ fois).
+- **Prédire — Node vs navigateur (N+5)** 🟢 / 🟡 : `document` absent de Node, terminal et 500 justes. Croyait le serveur arrêté → Express attrape l'erreur, il répond encore.
+- **Écrire — Grid Tailwind (notion ancienne)** 🟢 : fonctionne (`flex` puis `md:grid`). `@md:` à peine retenu, reconnu après rappel.
+
+### Outil de test
+
+- Thunder Client écarté (compte obligatoire) → **REST Client** adopté, fichier `requetes.http` versionné.
+- CRUD des montures rejoué, 4 prédictions sur 6 : `PATCH` → 200 et non 201 · JSON cassé → 400. **Critères de l'étape 2 passés.**
+
+### Point sur la feuille de route
+
+- Frédéric : « vu une fois et pas maîtrisé, ça ne compte pas comme validé » → étape 2 **comprise, pas ancrée**. Paragraphe « Compléments à la feuille de route » livré pour l'en-tête.
+- Peur exprimée de ne pas trouver de travail et d'avoir choisi la mauvaise stack (Java / Angular à Tours) → à traiter en séance plan de candidature.
+
+### CRUD des verres (sans ouvrir `montures.ts`)
+
+- **`DELETE`** 🟢 : 1ʳᵉ version avec l'`id` dans le corps (son idée). Corrigés : `.end()` oublié (requête en attente) · `-1` non géré → `splice(-1, 1)` supprimait le dernier (**trouvé seul**) · 400 → 404. Compteur d'`id` hors de la route fait seul.
+- **`PATCH`** 🟢 : **a extrait de lui-même la validation dans un middleware configurable** (`verifierCorps(format)`), réutilisé dans `montures.ts`.
+- 🔴 → 🟡 **`req.query` utilisé au lieu de `req.body`**, plusieurs échanges nécessaires. Raisonnement logique après le `DELETE` (« tout passe par l'adresse »). Règle donnée : sur **quel** élément → `params` · **quelles données** → `body` · **comment** filtrer → `query`.
+- 🟡 **Fonction qui renvoie une fonction** : jamais vu, débloqué par la forme longue (fonction nommée, puis renvoyée). « J'ai compris le fonctionnement », mais du mal avec le pourquoi.
+- Exercice final (5 demandes à traduire en requêtes) 🟡 : ressource oubliée dans l'adresse (`/12` au lieu de `/clients/12`), filtre mis dans le chemin.
+
+### Réorganisation d'`express-atelier` (sa demande)
+
+- `routes/` · `middlewares/` (`verifierId`, `verifierCorps`, `gererErreurs`) · `brouillons/` · `types/`. `app.ts` ne fait plus qu'assembler. `typecheck` propre 🟢.
+- Idée de regrouper des middlewares dans un tableau : bonne, prématurée (utile à l'étape 4).
+
+### `.env` — ouvert 🟡
+
+- « Très très vaguement clair » après le cours → débloqué par l'**observation** (`essai-env.ts` avec et sans `--env-file`, puis avec un autre nom de fichier) et la formule décortiquée morceau par morceau.
+- `const port = Number(process.env.PORT) || 3000` : ligne donnée. Port 4000 observé ✅.
+- « Je comprendrai peut-être mieux avec les bases de données. »
+
+---
+
+**Ressenti de Frédéric** : logique d'Express « bien rentrée », de mieux en mieux sur routes et `req` / `res` ; « la logique pure » demande plus de temps.
+
+**Niveaux** : `req.query` 🟢 (clé répétée 🟡) · Node vs navigateur 🟢 · Grid 🟢 · `DELETE` 🟢 · `PATCH` 🟢 (avec aide sur le corps) · `params` / `query` / `body` 🟡 · middleware configurable 🟡 · `Record<string, string>` 🟢 · organisation d'un back-end 🟢 compris · `.env` / `--env-file` 🟡.
+
+**🆕 Notions ouvertes ce jour** : REST Client et fichier `.http` · middleware configurable · organisation en `routes/` et `middlewares/` · variables d'environnement, `--env-file`, `.env.example` · options `-` et `--` · origine (domaine + port).
+
+**✅ Dettes soldées** : critères de l'étape 2 (reste l'ancrage).
+
+**⚠️ Mes erreurs**
+
+**🔄 Cycle de reprise** : middleware d'erreur → N+2 = S186 · middleware bloquant → N+5 = S186 · ordre des routes → non joué, S186 · `params` / `query` / `body` → N+2 ≈ S187 · middleware configurable → N+2 ≈ S187 · `.env` → N+2 ≈ S187, puis avec la base · `DELETE` / `PATCH` → N+5 ≈ S188 · **`POST` et CRUD complet en page blanche** → prochaines séances.
+
+**🔄 Rotation** : **entrent** — `params` (quel élément) / `body` (quelles données) / `query` (comment filtrer) · `PATCH` réussi → 200, création → 201 · `res.status()` seul n'envoie rien · `findIndex` → `-1` + `splice` · middleware donné tel quel vs fabriqué par un appel · `process.env` = texte ou `undefined` · codes HTTP (demande de Frédéric). **Restent** — terminal vs F12 · `typeof` (corps) vs `Number.isNaN` (adresse) · `?? {}` · clé répétée → tableau · `&` vs `&&` · en-tête `Cookie` = texte · `HttpOnly` vs `Secure` · `IntersectionObserver` · `onClick` → `'use client'` · `name` = clé du `FormData`.
+
+**🗑️ Instructions à mettre à jour**
+- §5 : REST Client (`humao.rest-client`) installé · structure d'`express-atelier`.
+
+**⏭️ Prochaine étape — S186**
+1. Ouverture : énergie → révision éclair (middleware d'erreur, ordre des routes, une notion ancienne).
+2. ⚠️ **Sur le PC portable : créer `.env` à la main** (`PORT=3000`) avant `npm run dev`.
+3. **CORS** : cours complet, avec une page front qui appelle l'API.
+4. Puis **CRUD complet en page blanche** sur une nouvelle ressource.
+5. Vérifier : `PORT` remis à 3000, `.env.example` créé, commit.
+6. Pas urgent : Node 26 + mise à jour de pnpm sur les deux PC.

@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "node --watch src/app.ts",
+    "dev": "node --env-file=.env --watch src/app.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint ."
   },
