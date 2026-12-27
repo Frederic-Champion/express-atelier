@@ -1678,3 +1678,14 @@ MDN « Un aperçu de HTTP » (FR, traduction communautaire, **source vérifiée*
 4. **N+2** : `DELETE` et `PATCH` sur `verres`, sans regarder `montures.ts` (attention à `id: length + 1`).
 5. Ensuite, approfondissement Express (décision de Frédéric) : `.env`, CORS, puis pratique de difficulté croissante.
 6. Nettoyage : routes `/plante` et `/lapin`.
+
+### 🔧 Compléments à la feuille de route (S185, 27/12/2026)
+
+La feuille de route S177 reste inchangée. Décisions de Frédéric qui la précisent :
+
+- **Étape 2 (Express) : critères passés, pas ancrée.** Elle le sera quand un 2ᵉ CRUD complet, sur une nouvelle ressource et à distance du 1ᵉʳ, sortira en page blanche sans aide. Frédéric donne son ressenti à chaque étape.
+- **Avant SQL** : `.env`, CORS, sécurité de base, CRUD en page blanche, cas plus durs (ressources liées, filtres combinés, middlewares enchaînés). Tests d'API et déploiement : avec le SaaS.
+- **Étape 3, à ajouter** : en cours, `GROUP BY` et relations N-N ; en simple notion, index, transactions, problème N+1.
+- **Sécurité, fil continu** : injection SQL (étape 3) · XSS, CSRF et droits d'accès (étape 4).
+- **Architecture** : modélisation des données à l'étape 3, puis savoir expliquer chaque choix.
+- **Outil** : REST Client (`requetes.http`) remplace Thunder Client, qui exige un compte.

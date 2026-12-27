@@ -1,0 +1,71 @@
+### Lire toutes les montures
+GET http://localhost:3000/montures
+
+### Créer une monture
+POST http://localhost:3000/montures
+Content-Type: application/json
+
+{
+  "nom": "Oakley",
+  "prix": 150
+}
+
+### Modifier un prix à 99
+PATCH http://localhost:3000/montures/1
+Content-type: application/json
+
+{
+  "prix": 99
+}
+
+### Ajouter couleur noir
+PATCH http://localhost:3000/montures/1
+Content-type: application/json
+
+{
+  "couleur": "noir"
+}
+
+### Supprimer la monture 4
+DELETE http://localhost:3000/montures/4
+
+
+### Lire la monture 4
+GET http://localhost:3000/montures/4
+
+
+### Lire la monture abc
+GET http://localhost:3000/montures/abc
+
+
+### Créer un monture defectueuse
+POST http://localhost:3000/montures
+Content-Type: application/json
+
+{
+  "nom": "Arnaque",
+  "prix": 9999
+}
+
+### Supprimer un verre avec /:id
+DELETE http://localhost:3000/verres/3
+
+### Ajouter un verre
+POST http://localhost:3000/verres
+Content-Type: application/json
+
+{
+  "nom": "Asphérique",
+  "indice": 1.60
+}
+
+### Modifer un verre
+PATCH http://localhost:3000/verres/2
+Content-Type: application/json
+
+{
+  "indice": "fin"
+}
+
+### vérif fonctionnement
+GET http://localhost:3000/tutoriel/plante

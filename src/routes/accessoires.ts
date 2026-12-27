@@ -26,7 +26,7 @@ router.post("/", (req: Request, res: Response) => {
   }
   const accessoire = { id: ACCESSOIRES.length + 1, nom, prix, enStock };
   ACCESSOIRES.push(accessoire);
-  res.status(201).json({ message: "item bien enregistré", item: accessoire });
+  res.status(201).json({accessoire});
 });
 
 export default router;

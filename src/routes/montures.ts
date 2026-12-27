@@ -1,5 +1,6 @@
 import express, { type Request, type Response } from "express";
-import verifierId from "./verifierId.ts";
+import { verifierId } from "../middlewares/verifierId.ts";
+import { verifierCorps } from "../middlewares/verifierCorps.ts";
 
 interface Monture {
   id: number;
@@ -51,25 +52,15 @@ router.delete("/:id", verifierId, (req: Request, res: Response) => {
 
 const TYPES_ATTENDUS: Record<string, string> = { nom: "string", prix: "number" };
 
-router.patch("/:id", verifierId, (req: Request, res: Response) => {
+router.patch("/:id", verifierId, verifierCorps(TYPES_ATTENDUS), (req: Request, res: Response) => {
   const id = Number(req.params.id);
+  const body = req.body;
   const monture = MONTURES.find((m) => m.id === id);
   if (!monture) {
     res.status(404).json({ erreur: "Monture introuvable" });
     return;
   }
-  const data = req.body ?? {};
-  if (Object.entries(data).length === 0) {
-    res.status(400).json({ erreur: "Aucun champ à modifier" });
-    return;
-  }
-  for (const [cle, valeur] of Object.entries(data)) {
-    if (typeof valeur !== TYPES_ATTENDUS[cle]) {
-      res.status(400).json({ erreur: `${cle} : champ inconnu ou format invalide` });
-      return;
-    }
-  }
-  Object.assign(monture, data);
+  Object.assign(monture, body);
   res.json(monture);
 });
 
