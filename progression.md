@@ -1759,3 +1759,63 @@ La feuille de route S177 reste inchangée. Décisions de Frédéric qui la préc
 4. Puis **CRUD complet en page blanche** sur une nouvelle ressource.
 5. Vérifier : `PORT` remis à 3000, `.env.example` créé, commit.
 6. Pas urgent : Node 26 + mise à jour de pnpm sur les deux PC.
+
+## Session 186 — Révision (middleware d'erreur, ordre, `Promise.all`) + CORS : origine, preflight, paquet `cors`
+
+**Durée** : ~1h45, en deux fois (mardi). Énergie bonne. Arrêt volontaire, notion terminée.
+
+**🎹 Raccourci** : non abordé.
+
+**État confirmé par le code** : `.env` et `.env.example` présents, port 3000 ✅ · routes `/essai`, `/plante` et `/lapin` absentes d'`app.ts` ✅.
+
+---
+
+### Révision éclair (3 items, indépendants)
+
+- **Prédire — middleware d'erreur (N+2)** 🟡 : 404 et 400 (corps absent) justes. Erreurs : `throw` prédit en 200 (« le serveur répond bien et envoie une `new Error` ») → 500 · JSON cassé prédit en 500 → 400. Repère donné : `new Error` fabrique / `throw` lance · **qui a tort ?** Passage ou non par le middleware : non précisé dans sa réponse.
+- **Déboguer — `express.json()` placé après les routes** 🟢 : cause trouvée seul.
+- **Écrire — `Promise.all` (notion ancienne)** 🔴 : structure et déstructuration justes, mais `Promise.all.fetch([...])`, `.ok` et `.json()` appelés **sur le tableau** des réponses. Pas compris après une première correction par indices → correction complète + types donnés (deux attentes = deux `Promise.all`). « Je n'étais pas loin. » Pas réécrit seul.
+
+### CORS — ouvert 🟡 (compris par l'observation)
+
+- Observé depuis `projet-vite-local` (`:5173`) vers `express-atelier` (`:3000`) : `GET` bloqué malgré le **200** → `Access-Control-Allow-Origin` posé à la main avec `res.set` → données reçues.
+- 🟡 « Pourquoi la réponse a été refusée ? Que fait `res.set` ? » → débloqué par une image : Express = livreur, navigateur = **gardien**, en-tête = **étiquette** sur le colis. Image reprise juste par lui sur le cas `:9999` (étiquette fausse ≠ étiquette absente).
+- Question de fond : API publiques (`*`) et bases de données (pas de navigateur, donc pas de CORS) → expliqué.
+- **Preflight** (`OPTIONS`) : a remarqué seul que le 2ᵉ message d'erreur visait les en-têtes et plus l'origine. Ordre `OPTIONS` → `DELETE` prédit juste.
+- **Paquet `cors`** installé et branché (source vérifiée : doc Express), `DELETE` depuis le front ✅. « La magie de `cors` » → forme longue donnée. Sa question « à quoi ça sert, si c'est une ligne à la place d'un paragraphe ? » était juste : utile surtout plus tard (plusieurs origines, nouveaux en-têtes).
+- **Simulateur CORS** (artefact, 7 missions) : **5/7 le jour même**. Ratées : **1** (`GET` sans étiquette) et **5** (`DELETE` sans `Allow-Methods`). Format très apprécié.
+- **Ressenti** : « très mystérieux dans son ensemble, je comprends un peu le principe mais je ne pense pas être capable de le ressortir seul ». Après le simulateur : demande d'autorisation comprise (précision donnée : elle part **avant** la vraie requête, pas avec).
+
+### Au passage
+
+- `ERR_CONNECTION_REFUSED` (API arrêtée) ≠ erreur CORS · deux serveurs = deux terminaux.
+- 🟡 Terminal vs F12 : le `console.log` d'`app.ts` encore attendu dans le navigateur.
+- Monture créée puis disparue : redémarrage du serveur (`node --watch`), prouvé par l'`id` revenu à 4.
+- 5 erreurs TS sur une même ligne = une faute de frappe (`form` au lieu de `from`).
+
+---
+
+**Niveaux** : middleware d'erreur 🟡 · ordre des middlewares 🟢 · `Promise.all` 🔴 (à réécrire) · CORS : principe 🟡 / origine 🟢 compris / preflight 🟡 / paquet `cors` 🟡 · `res.set` 🟢 compris · terminal vs F12 🟡.
+
+**🆕 Notions ouvertes ce jour** : origine (protocole + domaine + port) · CORS · `Access-Control-Allow-Origin` / `-Headers` / `-Methods` · preflight et méthode `OPTIONS` · `res.set` · paquet `cors` · type tuple `[Verre[], Monture[]]` (lecture).
+
+**✅ Dettes soldées** : aucune.
+
+**⚠️ Mes erreurs**
+
+**🔄 Cycle de reprise** : CORS → missions 1 et 5 à froid en S187, puis N+2 ≈ S188 · middleware d'erreur → N+5 ≈ S189 · `Promise.all` → à réécrire en S187 ou S188 · `params` / `query` / `body`, middleware configurable, `.env` → **N+2 = S187** · middleware bloquant → N+5 **non joué**, à placer dans le CRUD en page blanche · `DELETE` / `PATCH` → N+5 ≈ S188.
+
+**🔄 Rotation** : **entrent** — `Promise.all` (deux attentes, `.ok` sur chaque réponse) · `throw` vs `new Error` · 4xx / 5xx : qui a tort ? · CORS : bloqué au retour (`GET`) vs jamais parti (`OPTIONS` seul dans le terminal) · lire un message CORS et dire quel en-tête manque, dans quel fichier. **Sort** — `express.json()` avant les routes (tenu). **Restent** — terminal vs F12 · `params` / `body` / `query` · `typeof` (corps) vs `Number.isNaN` (adresse) · `?? {}` · clé répétée → tableau · `findIndex` → `-1` + `splice` · 200 vs 201 · `process.env` = texte ou `undefined` · codes et notions HTTP (demande de Frédéric) · en-tête `Cookie` = texte · `HttpOnly` vs `Secure` · `IntersectionObserver` · `onClick` → `'use client'` · `name` = clé du `FormData`.
+
+**🗑️ Instructions à mettre à jour**
+- §5 : paquet `cors` + `@types/cors` installés dans `express-atelier`.
+- Compléments à la feuille de route (S185) : CORS vu, pas encore ancré.
+
+**⏭️ Prochaine étape — S187**
+1. Ouverture : énergie → simulateur CORS, missions 1 et 5 à froid avec d'autres réglages → révision éclair courte.
+2. **CRUD complet en page blanche** sur une nouvelle ressource (dont un middleware bloquant).
+3. Petite page React qui affiche et supprime les montures : CORS en usage réel.
+4. Origine autorisée à sortir du code → `.env`.
+5. Ensuite : sécurité de base, cas plus durs (ressources liées, filtres combinés, middlewares enchaînés), puis SQL.
+6. Sur l'autre PC : `git pull` → `npm ci` (nouveau paquet `cors`) + `.env` à créer s'il manque.
+7. Pas urgent : Node 26 + mise à jour de pnpm sur les deux PC.
