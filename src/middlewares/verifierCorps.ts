@@ -7,7 +7,7 @@ export function verifierCorps(format: Record<string, string>) {
     const entries = Object.entries(body);
 
     if (entries.length < 1) {
-      res.status(400).send({ erreur: "donnée manquante ou incomplète" });
+      res.status(400).send({ erreur: "données manquantes ou incomplètes" });
       return;
     }
 

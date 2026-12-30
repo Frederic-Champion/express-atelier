@@ -69,3 +69,21 @@ Content-Type: application/json
 
 ### vérif fonctionnement
 GET http://localhost:3000/tutoriel/plante
+
+### post sur rendezvous
+POST http://localhost:3000/rendezvous
+Content-Type: application/json
+
+{
+  "client": "Sauron",
+  "motif": "extinction",
+  "duree": 60
+}
+
+### modif du motif de l'id 1 rendezvous
+PATCH http://localhost:3000/rendezvous/1
+Content-type: application/json
+
+{
+  "motif": "lapin"
+}

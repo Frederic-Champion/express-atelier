@@ -1819,3 +1819,62 @@ La feuille de route S177 reste inchangée. Décisions de Frédéric qui la préc
 5. Ensuite : sécurité de base, cas plus durs (ressources liées, filtres combinés, middlewares enchaînés), puis SQL.
 6. Sur l'autre PC : `git pull` → `npm ci` (nouveau paquet `cors`) + `.env` à créer s'il manque.
 7. Pas urgent : Node 26 + mise à jour de pnpm sur les deux PC.
+
+## Session 187 — Révision (CORS, `params` / `body`, tri à deux critères) + CRUD complet en page blanche (`rendezvous`) + middleware bloquant `verifierDuree`
+
+**Durée** : ~2h30, en deux fois (mercredi 30 décembre). Énergie bonne. Arrêt : fin du temps disponible.
+
+**🎹 Raccourci** : non abordé.
+
+---
+
+### Révision éclair (3 items, indépendants)
+
+- **Prédire — CORS (`GET` sans en-tête, `PATCH` sans `Allow-Methods`)** 🟢 / 🟡 : `GET` juste (la route s'exécute, lecture refusée). `PATCH` : route non exécutée et méthode manquante justes, mais `OPTIONS` non cité dans le terminal, et `Allow-Headers` cru absent alors qu'il était posé.
+- **Déboguer — route `PATCH` (3 erreurs)** 🟡 : 404 et `req.query.id` → `req.params.id` justes. Non trouvés : les données se lisent dans `req.body`, et 200 au lieu de 201. A proposé `Object.assign(clients, client)` : `find` renvoie l'objet du tableau, pas une copie.
+- **Écrire — tri à deux critères (`toSorted` + `localeCompare`)** 🔴 → 🟢 compris : première ligne juste, puis `.sort()` appelé sur le résultat de `localeCompare` (un nombre). Réponse demandée et donnée. Débloqué par la forme longue `if` / `else` et deux cas suivis pas à pas. A demandé seul si un seul tri suffisait et si un 3ᵉ critère était possible. **Pas réécrit seul.**
+
+### CRUD `rendezvous` — page blanche
+
+- 🟢 Sorti sans modèle : routeur, 5 routes, codes de statut, `return` après chaque erreur dans les routes, `findIndex`, compteur d'`id` hors des routes, réutilisation de `verifierId` et `verifierCorps`.
+- 🟡 Rendu **sans test**, relu seulement. Bug invisible à la relecture : `":id"` sans `/` dans le `PATCH` → 404 d'Express. Trouvé seul après indication du test concerné.
+- 🟡 Filtre sans résultat : renvoyait toute la liste au lieu de `[]` (hésitation sur le comportement attendu). Corrigé.
+- 🟡 Réponse `{ rdv }` au lieu de la donnée directe. Corrigé.
+- 🟡 Consigne lue trop vite : `verifierDuree` oublié dans le premier rendu.
+
+### REST Client : « erreur alors que non »
+
+- Une **ligne vide entre `POST` et `Content-Type`** → l'en-tête part dans le corps, `req.body` vaut `undefined`, 400 justifiée. La ligne vide sépare les en-têtes du corps. L'outil est fiable.
+
+### Middleware `verifierDuree` (N+5 du middleware bloquant)
+
+- 🟢 Limites 10 et 60 incluses, durée absente acceptée (utile au `PATCH`).
+- 🔴 **`return` oublié après la 400** : rechute, alors que la règle est tenue dans les routes. Correction donnée.
+- Ordre donné : après `verifierCorps`, sinon une requête sans corps fait planter `body.duree` (500).
+
+### Champ manquant au `POST`
+
+- `verifierCorps` boucle sur les données **envoyées** : bon pour un `PATCH`, mais laisse passer un champ absent au `POST`.
+- 🟢 **Solution trouvée seul** : comparer le nombre de champs reçus. Retouche proposée : `Object.keys(FORMAT_RDV).length` au lieu de `3` en dur. Alternative montrée : boucler sur le **format**, ce qui permet de nommer le champ manquant.
+
+---
+
+**Niveaux** : CORS 🟡 (principe 🟢, preflight 🟡) · `params` / `query` / `body` 🟡 (juste dans son CRUD, hésitant en débogage) · 200 vs 201 🟡 en lecture / 🟢 dans son code · tri à plusieurs critères 🟡 (compris, à réécrire) · CRUD en page blanche 🟢 structure / 🟡 détails · middleware bloquant 🟡 (`return`) · ordre des middlewares 🟡 (expliqué) · validation `POST` vs `PATCH` 🟢 compris · format d'une requête `.http` 🟢.
+
+**🆕 Notions ouvertes ce jour** : tri à plus de deux critères · ligne vide entre en-têtes et corps · champ manquant (boucler sur le format) vs champ envoyé (boucler sur le corps).
+
+**✅ Dettes soldées** : CRUD complet en page blanche **fait** (avec corrections). Ancrage de l'étape 2 : à juger avec Frédéric en ouverture.
+
+**⚠️ Mes erreurs**
+
+**🔄 Cycle de reprise** : CORS → N+2 ≈ S188 · `Promise.all` → **non joué**, à réécrire en S188 · `.env` → N+2 **non joué**, S188 · middleware configurable → réutilisé, pas réécrit : à écrire seul · `params` / `query` / `body` → recroiser · tri à deux critères → N+2 ≈ S189, sur d'autres données · `DELETE` / `PATCH` → N+5 joué dans le CRUD · middleware d'erreur → N+5 ≈ S189 · middleware bloquant → recroiser (`return`).
+
+**🔄 Rotation** : **entrent** — `return` après un refus **dans un middleware** (rechute) · `localeCompare` renvoie un nombre · tri à plusieurs critères · filtre sans résultat → `[]` · `OPTIONS` seul dans le terminal quand le preflight est refusé · `/` au début du chemin d'une route. **Restent** — `Promise.all` · `throw` vs `new Error` · 4xx / 5xx : qui a tort ? · lire un message CORS · terminal vs F12 · `params` / `body` / `query` · `typeof` (corps) vs `Number.isNaN` (adresse) · clé répétée → tableau · 200 vs 201 · `process.env` = texte ou `undefined` · notions HTTP (demande de Frédéric) · en-tête `Cookie` = texte · `HttpOnly` vs `Secure` · `IntersectionObserver` · `onClick` → `'use client'` · `name` = clé du `FormData`.
+
+**⏭️ Prochaine étape — S188**
+1. Ouverture : énergie → **rejouer les 8 tests de `rendezvous` d'une traite** (non confirmés), dont 90 minutes → 400 **et** absent de la liste.
+2. Révision éclair : `Promise.all` à réécrire · `.env` · CORS (preflight).
+3. **Petite page React** qui affiche et supprime les montures : CORS en usage réel.
+4. Origine autorisée à sortir du code → `.env`.
+5. Ensuite : sécurité de base, cas plus durs (ressources liées, filtres combinés, middlewares enchaînés), puis SQL.
+6. Pas urgent : Node 26 + mise à jour de pnpm sur les deux PC.
