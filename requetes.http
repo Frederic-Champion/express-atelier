@@ -68,7 +68,7 @@ Content-Type: application/json
 }
 
 ### vérif fonctionnement
-GET http://localhost:3000/tutoriel/plante
+GET http://localhost:3000/rendezvous
 
 ### post sur rendezvous
 POST http://localhost:3000/rendezvous
@@ -87,3 +87,6 @@ Content-type: application/json
 {
   "motif": "lapin"
 }
+
+### Supprimer
+DELETE http://localhost:3000/rendezvous/2

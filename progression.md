@@ -1878,3 +1878,54 @@ La feuille de route S177 reste inchangée. Décisions de Frédéric qui la préc
 4. Origine autorisée à sortir du code → `.env`.
 5. Ensuite : sécurité de base, cas plus durs (ressources liées, filtres combinés, middlewares enchaînés), puis SQL.
 6. Pas urgent : Node 26 + mise à jour de pnpm sur les deux PC.
+
+## Session 188 — Validation de `rendezvous` + révision (`Promise.all`, `.env`, CORS) + page React branchée sur l'API
+
+**Durée** : ~2h10 (jeudi 31 décembre). Énergie bonne. Arrêt : fin du temps disponible.
+
+**🎹 Raccourci** : non abordé.
+
+---
+
+### Ouverture
+
+- **8 tests de `rendezvous`** ✅ : CRUD en page blanche validé.
+- **Écrire — `Promise.all`** 🟢 : juste, `.ok` testé sur chaque réponse (`await` en trop dans un `console.log`).
+- **Prédire — CORS (`PATCH` sans `Allow-Headers`)** 🟢 : `OPTIONS` seul, donnée inchangée, bon en-tête trouvé. Syntaxe de `res.set` approximative.
+- **Prédire — `.env`** 🟡 : a déduit seul que tout y est du texte. Clé absente prédite en erreur (→ `undefined`). Avec / sans `--env-file` : « aucune idée » → cours refait (`process.env` existe toujours, le fichier n'est lu que si on le demande). Observation proposée, **non confirmée**.
+
+### Page React ↔ API (`ExerciceExpressApi`, `projet-vite-local`)
+
+- **Chargement** 🟢 : `useReducer` + union d'actions choisis seul, `res.ok`, `return` anticipés (coup d'œil à un ancien code). 4 tests ✅.
+- **Suppression** 🟡 → 🟢 : 1ʳᵉ version avec `deleteID` + second `useEffect`, ligne retirée avant la réponse du serveur, `res.ok` non testé. Cause : **croyait qu'un `fetch` impose un `useEffect`**. Règle donnée : au montage → effet / geste de l'utilisateur → fonction appelée par l'événement.
+- Corrigé seul. Initiative : `id` en erreur gardé dans le state pour afficher le message sur la ligne concernée. Tests de cette version : **non confirmés**.
+- Retouches signalées : `if (res.ok)` après le `throw` et `console.log(res)` à retirer · `{ id }` au lieu de `{ id: id }` · formatage Prettier à vérifier.
+
+---
+
+**Niveaux** : `Promise.all` 🟢 · CORS 🟢 principe et preflight / 🟡 syntaxe · `.env` et `--env-file` 🟡 · `fetch` au montage 🟢 · `fetch` sur événement 🟢 compris (à recroiser).
+
+**🆕 Notions ouvertes ce jour** : attendre la confirmation du serveur avant de modifier l'écran · TanStack Query (de nom) · désactiver un bouton pendant une requête (mentionné, pas pratiqué).
+
+**✅ Dettes soldées** : CRUD `rendezvous` testé · `Promise.all` réécrit seul · CORS en usage réel depuis une page React.
+
+**⚠️ Mes erreurs**
+- **Ouverture trop chargée** (8 tests + 3 items, plus de 30 min). Correctif : règle ci-dessous.
+
+**📌 Décisions de Frédéric**
+- **Ouverture : 15/20 min maximum, 2 items courts.**(une nouvelle + une ancienne notion)
+- **Entrées de `progression.md` plus courtes**, selon la trame des instructions.
+
+**🔄 Cycle de reprise** : `.env` → S189, par la pratique · CORS → N+5 ≈ S191 · tri à deux critères → N+2 ≈ S189 · middleware d'erreur → N+5 ≈ S189 · `fetch` sur événement → N+2 ≈ S190 · middleware configurable → à écrire seul · `params` / `query` / `body` et middleware bloquant (`return`) → recroiser.
+
+**🔄 Rotation** : **entrent** — `fetch` : effet (montage) ou fonction (événement) ? · `fetch` ne lève pas d'erreur sur une 404 / 500 · clé absente de `process.env` → `undefined`. **Sortent** — `Promise.all` · `OPTIONS` seul dans le terminal. **Restent** — `return` après un refus dans un middleware · `localeCompare` renvoie un nombre · tri à plusieurs critères · filtre sans résultat → `[]` · `/` au début du chemin d'une route · `throw` vs `new Error` · 4xx / 5xx : qui a tort ? · lire un message CORS · terminal vs F12 · `params` / `body` / `query` · `typeof` (corps) vs `Number.isNaN` (adresse) · clé répétée → tableau · 200 vs 201 · `process.env` = texte ou `undefined` · notions HTTP (demande de Frédéric) · en-tête `Cookie` = texte · `HttpOnly` vs `Secure` · `IntersectionObserver` · `onClick` → `'use client'` · `name` = clé du `FormData`.
+
+**🗑️ Instructions à mettre à jour**
+- §6.1 : révision éclair = 2 items, ouverture de 15 min maximum.
+
+**⏭️ Prochaine étape — S189**
+1. Ouverture (15 min) : tri à deux critères sur d'autres données · middleware d'erreur.
+2. **Origine autorisée dans le `.env`** (`ORIGINE_FRONT`, refus de démarrer si elle manque) : consigne déjà donnée, non lue.
+3. **Demander à Frédéric si Express lui paraît ancré** (posé en S188, sans réponse) : décide de la dose de pratique avant SQL.
+4. Ensuite : sécurité de base, cas plus durs (ressources liées, filtres combinés, middlewares enchaînés), puis SQL.
+5. Pas urgent : Node 26 + mise à jour de pnpm sur les deux PC.
